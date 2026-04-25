@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>X-RAY Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════
+   VARIABLES
+═══════════════════════════════════════ */
+:root {
+  --blue:#0A84FF; --green:#30D158; --red:#FF453A;
+  --bg:#000; --glass:rgba(28,28,30,0.80);
+  --glass-border:rgba(255,255,255,0.09);
+  --glass-hover:rgba(10,132,255,0.30);
+  --text:#FFF; --muted:rgba(255,255,255,0.40);
+  --shadow:0 20px 60px rgba(0,0,0,0.55);
+}
+[data-theme="light"]{
+  --bg:#F2F2F7; --glass:rgba(255,255,255,0.78);
+  --glass-border:rgba(0,0,0,0.07);
+  --glass-hover:rgba(10,132,255,0.25);
+  --text:#000; --muted:rgba(0,0,0,0.38);
+  --shadow:0 20px 60px rgba(0,0,0,0.10);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{
+  background:var(--bg);
+  background-image:
+    radial-gradient(ellipse 90% 50% at 50% -5%,rgba(10,132,255,0.28),transparent),
+    radial-gradient(ellipse 40% 30% at 85% 85%,rgba(48,209,88,0.07),transparent);
+  color:var(--text);font-family:'IBM Plex Sans Arabic',sans-serif;
+  min-height:100vh;display:flex;flex-direction:column;align-items:center;
+  padding:14px 14px 90px;transition:background .4s,color .4s;
+}
+
+/* ═══════════════════════════════════════
+GLASS
+═══════════════════════════════════════ */
+.glass{
+background:var(–glass);
+backdrop-filter:blur(32px) saturate(200%);
+-webkit-backdrop-filter:blur(32px) saturate(200%);
+border:1px solid var(–glass-border);
+border-radius:22px;box-shadow:var(–shadow);
+}
+
+/* ═══════════════════════════════════════
+DYNAMIC ISLAND
+═══════════════════════════════════════ */
+.di-wrap{
+width:100%;display:flex;justify-content:center;
+margin-bottom:16px;
+}
+
+/* الكبسولة الرئيسية */
+.dynamic-island{
+background:#0a0a0a;
+border-radius:50px;
+padding:0 14px 0 10px;
+height:38px;
+display:inline-flex;align-items:center;gap:0;
+box-shadow:
+0 0 0 1px rgba(255,255,255,0.07),
+0 8px 32px rgba(0,0,0,0.8),
+0 0 24px rgba(10,132,255,0.10);
+position:relative;overflow:hidden;
+animation:di-pop .55s cubic-bezier(.34,1.56,.64,1) both;
+}
+@keyframes di-pop{
+from{transform:scaleX(.3) scaleY(.5);opacity:0;}
+to{transform:scaleX(1) scaleY(1);opacity:1;}
+}
+/* خط ضوء علوي */
+.dynamic-island::before{
+content:’’;position:absolute;
+top:0;left:20%;right:20%;height:1px;
+background:linear-gradient(90deg,transparent,rgba(255,255,255,0.15),transparent);
+}
+
+/* ── قسم التلغرام (يسار) ── */
+.di-tg{
+display:flex;align-items:center;gap:6px;
+padding:0 10px 0 4px;
+border-left:1px solid rgba(255,255,255,0.07); /* فاصل */
+height:24px;cursor:pointer;text-decoration:none;
+position:relative;
+}
+/* نقطة إشعار حمراء */
+.di-tg::after{
+content:’’;
+position:absolute;top:-1px;right:6px;
+width:7px;height:7px;
+background:#FF453A;border-radius:50%;
+border:1.5px solid #0a0a0a;
+animation:badge-pulse 2s ease-in-out infinite;
+}
+@keyframes badge-pulse{
+0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,69,58,.5);}
+50%{transform:scale(1.1);box-shadow:0 0 0 4px rgba(255,69,58,0);}
+}
+.di-tg svg{width:16px;height:16px;fill:#24A1DE;flex-shrink:0;}
+.di-tg-text{
+display:flex;flex-direction:column;line-height:1;
+}
+.di-tg-label{
+font-family:‘Space Mono’,monospace;
+font-size:.48rem;font-weight:700;
+color:rgba(255,255,255,0.5);
+letter-spacing:.5px;text-transform:uppercase;
+}
+.di-tg-name{
+font-family:‘Space Mono’,monospace;
+font-size:.58rem;font-weight:700;
+color:#24A1DE;letter-spacing:.5px;
+}
+
+/* ── نقطة الكاميرا (وسط فاصل) ── */
+.di-cam{
+width:8px;height:8px;
+background:#111;border-radius:50%;
+border:1.5px solid rgba(255,255,255,0.05);
+flex-shrink:0;margin:0 10px;
+position:relative;
+}
+.di-cam::after{
+content:’’;position:absolute;
+top:50%;left:50%;
+transform:translate(-50%,-50%);
+width:3px;height:3px;
+background:rgba(10,132,255,0.6);border-radius:50%;
+}
+
+/* ── قسم Albayati (يمين) ── */
+.di-right{
+display:flex;align-items:center;gap:6px;
+padding:0 4px 0 10px;
+border-right:1px solid rgba(255,255,255,0.07);
+height:24px;
+}
+.di-avatar{
+width:22px;height:22px;border-radius:50%;
+background:linear-gradient(135deg,rgba(10,132,255,.35),rgba(10,132,255,.1));
+border:1px solid rgba(10,132,255,.3);
+display:flex;align-items:center;justify-content:center;
+font-family:‘Space Mono’,monospace;
+font-size:.42rem;font-weight:700;color:var(–blue);
+flex-shrink:0;
+}
+.di-info{display:flex;flex-direction:column;line-height:1;}
+.di-name{
+font-family:‘Space Mono’,monospace;
+font-size:.62rem;font-weight:700;
+color:#fff;letter-spacing:1.5px;
+text-transform:uppercase;
+}
+.di-sub{
+font-size:.46rem;font-weight:600;
+color:rgba(10,132,255,0.8);
+letter-spacing:1px;margin-top:2px;
+text-transform:uppercase;
+}
+
+/* ═══════════════════════════════════════
+HEADER
+═══════════════════════════════════════ */
+.header{
+width:min(500px,100%);padding:13px 18px;
+display:flex;justify-content:space-between;align-items:center;
+margin-bottom:16px;
+}
+.logo{font-family:‘Space Mono’,monospace;font-size:.88rem;font-weight:700;letter-spacing:2px;color:var(–blue);}
+.logo b{color:var(–text);}
+.toggle-row{display:flex;align-items:center;gap:8px;}
+.toggle-lbl{font-size:.62rem;font-weight:700;color:var(–muted);letter-spacing:1px;}
+.ios-sw{width:51px;height:29px;background:#3a3a3c;border-radius:15px;position:relative;cursor:pointer;transition:background .3s;}
+[data-theme=“light”] .ios-sw{background:#e5e5ea;}
+.ios-sw::after{content:’’;position:absolute;top:3px;left:3px;width:23px;height:23px;background:#fff;border-radius:50%;transition:transform .3s cubic-bezier(.4,0,.2,1);box-shadow:0 2px 6px rgba(0,0,0,.3);}
+[data-theme=“light”] .ios-sw::after{transform:translateX(22px);}
+
+/* ═══════════════════════════════════════
+SCREENS
+═══════════════════════════════════════ */
+.screen{width:min(500px,100%);display:none;}
+.screen.active{display:block;}
+
+.sec-label{font-size:.65rem;font-weight:700;color:var(–muted);letter-spacing:2px;text-transform:uppercase;margin:20px 0 10px 4px;}
+
+/* lecture cards */
+.lec-card{
+padding:16px 18px;margin-bottom:9px;
+display:flex;align-items:center;gap:14px;
+cursor:pointer;position:relative;overflow:hidden;
+transition:border-color .2s,transform .15s;
+}
+.lec-card::before{content:’’;position:absolute;inset:0;background:linear-gradient(120deg,rgba(10,132,255,.10),transparent 55%);opacity:0;transition:opacity .3s;}
+.lec-card:hover{border-color:var(–glass-hover);transform:translateY(-2px);}
+.lec-card:hover::before{opacity:1;}
+.lec-card:active{transform:scale(.98);}
+.lec-num{width:44px;height:44px;border-radius:11px;background:rgba(10,132,255,.12);border:1px solid rgba(10,132,255,.22);display:flex;align-items:center;justify-content:center;font-family:‘Space Mono’,monospace;font-size:.72rem;font-weight:700;color:var(–blue);flex-shrink:0;}
+.lec-body{flex:1;}
+.lec-name{font-size:.93rem;font-weight:700;margin-bottom:3px;}
+.lec-count{font-size:.72rem;color:var(–muted);}
+.lec-arrow{font-size:1rem;color:var(–muted);}
+
+/* progress */
+.progress-wrap{margin-bottom:14px;padding:14px 18px;}
+.prog-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.prog-lec{font-size:.72rem;font-weight:700;color:var(–blue);letter-spacing:.5px;}
+.prog-count{font-family:‘Space Mono’,monospace;font-size:.72rem;color:var(–muted);}
+.prog-bar{height:4px;background:rgba(255,255,255,.08);border-radius:4px;overflow:hidden;}
+[data-theme=“light”] .prog-bar{background:rgba(0,0,0,.08);}
+.prog-fill{height:100%;background:var(–blue);border-radius:4px;transition:width .4s cubic-bezier(.4,0,.2,1);}
+
+/* quiz */
+.quiz-card{padding:22px 20px;margin-bottom:10px;}
+.q-text{font-size:1.1rem;font-weight:700;line-height:1.7;text-align:center;margin-bottom:16px;}
+.trans-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;}
+.btn-tr{background:rgba(10,132,255,.08);border:1px solid rgba(10,132,255,.18);color:var(–blue);padding:8px;border-radius:10px;font-size:.78rem;font-weight:700;cursor:pointer;font-family:‘IBM Plex Sans Arabic’,sans-serif;transition:background .2s;}
+.btn-tr:hover{background:rgba(10,132,255,.15);}
+.trans-box{background:rgba(10,132,255,.07);border:1px solid rgba(10,132,255,.15);padding:10px 14px;border-radius:12px;font-size:.88rem;color:var(–blue);display:none;margin-bottom:10px;text-align:center;line-height:1.6;}
+
+/* options */
+.opt{padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(–glass-border);cursor:pointer;margin-bottom:8px;display:flex;align-items:center;gap:12px;transition:border-color .18s,background .18s,transform .1s;}
+[data-theme=“light”] .opt{background:rgba(0,0,0,.025);}
+.opt:hover{border-color:var(–glass-hover);background:rgba(10,132,255,.06);}
+.opt:active{transform:scale(.99);}
+.opt.correct{background:rgba(48,209,88,.12)!important;border-color:rgba(48,209,88,.50)!important;}
+.opt.correct .opt-lbl{background:rgba(48,209,88,.25);color:#30D158;}
+.opt.wrong{background:rgba(255,69,58,.10)!important;border-color:rgba(255,69,58,.45)!important;}
+.opt.wrong .opt-lbl{background:rgba(255,69,58,.22);color:#FF453A;}
+.opt-lbl{width:28px;height:28px;border-radius:7px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.78rem;flex-shrink:0;transition:background .2s,color .2s;}
+[data-theme=“light”] .opt-lbl{background:rgba(0,0,0,.07);}
+.opt-text{font-size:.9rem;line-height:1.5;}
+
+.next-btn{width:100%;padding:15px;background:var(–blue);color:#fff;border:none;border-radius:14px;font-family:‘IBM Plex Sans Arabic’,sans-serif;font-weight:700;font-size:1rem;cursor:pointer;display:none;margin-top:6px;transition:opacity .2s;}
+.next-btn:hover{opacity:.88;}
+
+/* result */
+.result-card{padding:32px 24px;text-align:center;}
+.result-icon{font-size:3rem;margin-bottom:12px;}
+.result-title{font-size:1.5rem;font-weight:800;margin-bottom:6px;}
+.result-sub{font-size:.9rem;color:var(–muted);margin-bottom:24px;}
+.result-score{font-family:‘Space Mono’,monospace;font-size:3rem;font-weight:700;color:var(–blue);margin-bottom:6px;}
+.result-detail{font-size:.8rem;color:var(–muted);margin-bottom:28px;}
+.result-btns{display:flex;flex-direction:column;gap:10px;}
+.btn-retry{padding:14px;border-radius:14px;background:rgba(255,69,58,.12);border:1px solid rgba(255,69,58,.3);color:#FF453A;font-family:‘IBM Plex Sans Arabic’,sans-serif;font-weight:700;font-size:.95rem;cursor:pointer;transition:background .2s;}
+.btn-retry:hover{background:rgba(255,69,58,.2);}
+.btn-home{padding:14px;border-radius:14px;background:rgba(10,132,255,.12);border:1px solid rgba(10,132,255,.3);color:var(–blue);font-family:‘IBM Plex Sans Arabic’,sans-serif;font-weight:700;font-size:.95rem;cursor:pointer;transition:background .2s;}
+.btn-home:hover{background:rgba(10,132,255,.2);}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.quiz-card,.lec-card,.result-card{animation:fadeUp .35s ease both;}
+</style>
+
+</head>
+
+<body data-theme="dark">
+
+<!-- ══════════════════════════════
+     DYNAMIC ISLAND
+══════════════════════════════ -->
+
+<div class="di-wrap">
+  <div class="dynamic-island">
+
+```
+<!-- يمين: Albayati -->
+<div class="di-right">
+  <div class="di-info">
+    <span class="di-name">Albayati</span>
+    <span class="di-sub">X·RAY Platform</span>
+  </div>
+  <div class="di-avatar">DR</div>
+</div>
+
+<!-- نقطة الكاميرا -->
+<div class="di-cam"></div>
+
+<!-- يسار: Telegram notification -->
+<a class="di-tg" href="https://t.me/XrayB1" target="_blank" rel="noopener noreferrer" onclick="window.open('https://t.me/XrayB1','_blank');return false;" title="قناة التلغرام">
+  <!-- Telegram icon -->
+  <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/>
+  </svg>
+  <div class="di-tg-text">
+    <span class="di-tg-label">Channel</span>
+    <span class="di-tg-name">XrayB1</span>
+  </div>
+</a>
+```
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     HEADER
+══════════════════════════════ -->
+
+<div class="header glass">
+  <div class="logo">X<b>-RAY</b> <span style="color:var(--muted);font-size:.7rem;letter-spacing:1px;">PLATFORM</span></div>
+  <div class="toggle-row">
+    <span class="toggle-lbl">MODE</span>
+    <div class="ios-sw" onclick="toggleMode()"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     SCREEN: HOME
+══════════════════════════════ -->
+
+<div id="screen-home" class="screen active">
+  <div class="sec-label">المحاضرات</div>
+  <div id="lectures-list"></div>
+</div>
+
+<!-- ══════════════════════════════
+     SCREEN: QUIZ
+══════════════════════════════ -->
+
+<div id="screen-quiz" class="screen">
+  <div class="progress-wrap glass">
+    <div class="prog-top">
+      <span class="prog-lec" id="prog-lec-name"></span>
+      <span class="prog-count" id="prog-count"></span>
+    </div>
+    <div class="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
+  </div>
+  <div class="quiz-card glass">
+    <div class="q-text" id="q-text"></div>
+    <div class="trans-row">
+      <button class="btn-tr" onclick="showTrans('q-tr')">🌐 ترجمة السؤال</button>
+      <button class="btn-tr" onclick="showTrans('a-tr')">🌐 ترجمة الخيارات</button>
+    </div>
+    <div id="q-tr" class="trans-box"></div>
+    <div id="a-tr" class="trans-box"></div>
+    <div id="opts-wrap"></div>
+    <button id="next-btn" class="next-btn" onclick="nextQ()">السؤال التالي ←</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     SCREEN: RESULT
+══════════════════════════════ -->
+
+<div id="screen-result" class="screen">
+  <div class="result-card glass">
+    <div class="result-icon" id="res-icon">🎯</div>
+    <div class="result-title" id="res-title">انتهى الاختبار</div>
+    <div class="result-sub" id="res-lec-name"></div>
+    <div class="result-score" id="res-score"></div>
+    <div class="result-detail" id="res-detail"></div>
+    <div class="result-btns">
+      <button class="btn-retry" id="btn-retry" onclick="retryWrong()" style="display:none">🔁 أعد الأسئلة الخاطئة</button>
+      <button class="btn-home" onclick="goHome()">🏠 العودة للمحاضرات</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ════════════════════════════════════════
+   ⚠️  DATA ZONE — هنا فقط يُعدَّل
+   ════════════════════════════════════════
+   هيكل كل سؤال:
+   {
+     lecture: "اسم المحاضرة",
+     q:       "نص السؤال",
+     qTr:     "ترجمة السؤال",
+     opts:    ["خيار1","خيار2","خيار3","خيار4"],
+     optsTr:  "أ-... ب-... ج-... د-...",
+     ans:     0   ← (0=أ / 1=ب / 2=ج / 3=د)
+   }
+   ════════════════════════════════════════ */
+
+const QUESTIONS_DATA = [
+  /* ══ START DATA ══ */
+
+  // ─── مرشحات الأجهزة ───
+  {
+    lecture: "مرشحات الأجهزة",
+    q: "What is the main difference between digital radiography and conventional radiography?",
+    qTr: "ما الفرق الرئيسي بين التصوير الشعاعي الرقمي والتصوير الشعاعي التقليدي؟",
+    opts: ["Use of higher kVp","Use of film","Use of digital detectors","Use of grids","Use of cassette only"],
+    optsTr: "أ- استخدام كيلو فولت أعلى  ب- استخدام الفيلم  ج- استخدام الكاشفات الرقمية  د- استخدام الشبكة  هـ- استخدام الكاسيت فقط",
+    ans: 2
+  },
+  {
+    lecture: "مرشحات الأجهزة",
+    q: "Digital radiography primarily converts X-ray energy into:",
+    qTr: "التصوير الشعاعي الرقمي يحوّل طاقة الأشعة السينية بشكل رئيسي إلى:",
+    opts: ["Heat","Sound","Digital signal","Light only","Mechanical energy"],
+    optsTr: "أ- حرارة  ب- صوت  ج- إشارة رقمية  د- ضوء فقط  هـ- طاقة ميكانيكية",
+    ans: 2
+  },
+  {
+    lecture: "مرشحات الأجهزة",
+    q: "Which of the following is an advantage of digital radiography?",
+    qTr: "أي مما يلي يُعدّ ميزة للتصوير الشعاعي الرقمي؟",
+    opts: ["Increased processing time","Need for darkroom","Immediate image preview","Higher radiation dose","Film wastage"],
+    optsTr: "أ- زيادة وقت المعالجة  ب- الحاجة إلى غرفة مظلمة  ج- معاينة الصورة فوراً  د- جرعة إشعاعية أعلى  هـ- هدر الفيلم",
+    ans: 2
+  },
+  {
+    lecture: "مرشحات الأجهزة",
+    q: "CR stands for:",
+    qTr: "اختصار CR يرمز إلى:",
+    opts: ["Computed Radiology","Computerized Radiation","Computed Radiography","Control Radiography","Central Radiology"],
+    optsTr: "أ- الراديولوجي المحوسب  ب- الإشعاع المحوسب  ج- التصوير الشعاعي المحوسب  د- التصوير الشعاعي التحكمي  هـ- الراديولوجيا المركزية",
+    ans: 2
+  },
+  {
+    lecture: "مرشحات الأجهزة",
+    q: "In computed radiography, the image is stored in:",
+    qTr: "في التصوير الشعاعي المحوسب، تُخزّن الصورة في:",
+    opts: ["Film","CCD sensor","Imaging Plate (IP)","Grid","Collimator"],
+    optsTr: "أ- الفيلم  ب- مستشعر CCD  ج- لوح التصوير (IP)  د- الشبكة  هـ- مُضيّق الحزمة",
+    ans: 2
+  },
+  {
+    lecture: "مرشحات الأجهزة",
+    q: "The main principle of CR is:",
+    qTr: "المبدأ الرئيسي لـ CR هو:",
+    opts: ["Thermionic emission","Photostimulable luminescence (PSL)","Photoelectric effect","Compton scattering","Fluorescence only"],
+    optsTr: "أ- الانبعاث الحراري الإلكتروني  ب- التألق المحفّز ضوئياً (PSL)  ج- التأثير الكهروضوئي  د- تشتت كومبتون  هـ- التألق فقط",
+    ans: 1
+  },
+  {
+    lecture: "مرشحات الأجهزة",
+    q: "Which system produces image directly without cassette?",
+    qTr: "أي نظام ينتج الصورة مباشرة دون كاسيت؟",
+    opts: ["CR","DR","Film screen","CT","Fluoroscopy"],
+    optsTr: "أ- التصوير الشعاعي المحوسب  ب- التصوير الشعاعي الرقمي المباشر  ج- شاشة الفيلم  د- التصوير المقطعي المحوسب  هـ- التنظير الفلوري",
+    ans: 1
+  },
+  {
+    lecture: "مرشحات الأجهزة",
+    q: "DR stands for:",
+    qTr: "اختصار DR يرمز إلى:",
+    opts: ["Digital Radiography","Direct Radiology","Dynamic Radiography","Digital Recording","Direct Resolution"],
+    optsTr: "أ- التصوير الشعاعي الرقمي  ب- الراديولوجيا المباشرة  ج- التصوير الشعاعي الديناميكي  د- التسجيل الرقمي  هـ- الدقة المباشرة",
+    ans: 0
+  },
+  {
+    lecture: "مرشحات الأجهزة",
+    q: "A radiograph shows high noise and poor visibility of low-contrast lesions despite correct kVp. The best correction is:",
+    qTr: "تظهر الصورة ضوضاء عالية وضعف وضوح الآفات منخفضة التباين رغم kVp صحيح. أفضل تصحيح هو:",
+    opts: ["Increase kVp","Decrease mAs","Increase mAs","Increase OID","Decrease SID"],
+    optsTr: "أ- زيادة kVp  ب- تقليل mAs  ج- زيادة mAs  د- زيادة OID  هـ- تقليل SID",
+    ans: 2
+  },
+  {
+    lecture: "مرشحات الأجهزة",
+    q: "Increasing kVp while keeping mAs constant will most likely:",
+    qTr: "زيادة kVp مع إبقاء mAs ثابتاً ستؤدي على الأرجح إلى:",
+    opts: ["Increase contrast and decrease noise","Decrease contrast and increase scatter","Increase resolution","Decrease magnification","Increase geometric blur"],
+    optsTr: "أ- زيادة التباين وتقليل الضوضاء  ب- تقليل التباين وزيادة التشتت  ج- زيادة الدقة  د- تقليل التكبير  هـ- زيادة الضبابية الهندسية",
+    ans: 1
+  },
+  {
+    lecture: "مرشحات الأجهزة",
+    q: "A small focal spot improves image quality by:",
+    qTr: "البقعة البؤرية الصغيرة تحسّن جودة الصورة عن طريق:",
+    opts: ["Reducing noise","Increasing contrast","Reducing geometric unsharpness","Increasing exposure","Reducing scatter"],
+    optsTr: "أ- تقليل الضوضاء  ب- زيادة التباين  ج- تقليل عدم الحدة الهندسية  د- زيادة التعرض  هـ- تقليل التشتت",
+    ans: 2
+  },
+  {
+    lecture: "مرشحات الأجهزة",
+    q: "A radiograph shows magnification and blur. The main cause is:",
+    qTr: "تظهر الصورة الشعاعية تكبيراً وضبابية. السبب الرئيسي هو:",
+    opts: ["High kVp","Low mAs","Large OID","Small SID","Grid ratio"],
+    optsTr: "أ- kVp عالية  ب- mAs منخفضة  ج- OID كبير  د- SID صغير  هـ- نسبة الشبكة",
+    ans: 2
+  },
+  {
+    lecture: "مرشحات الأجهزة",
+    q: "Magnification mammography requires:",
+    qTr: "تصوير الثدي بالتكبير يتطلب:",
+    opts: ["Large focal spot","Small focal spot","High kVp","No grid"],
+    optsTr: "أ- بقعة بؤرية كبيرة  ب- بقعة بؤرية صغيرة  ج- kVp عالية  د- بدون شبكة",
+    ans: 1
+  },
+  {
+    lecture: "مرشحات الأجهزة",
+    q: "Increasing SID in mammography will:",
+    qTr: "زيادة SID في تصوير الثدي ستؤدي إلى:",
+    opts: ["Increase magnification","Reduce magnification","Increase blur","Reduce contrast"],
+    optsTr: "أ- زيادة التكبير  ب- تقليل التكبير  ج- زيادة الضبابية  د- تقليل التباين",
+    ans: 1
+  },
+  {
+    lecture: "مرشحات الأجهزة",
+    q: "The best method to reduce motion blur is:",
+    qTr: "أفضل طريقة لتقليل ضبابية الحركة هي:",
+    opts: ["Increase time","Reduce exposure time","Increase kVp","Decrease mA"],
+    optsTr: "أ- زيادة الوقت  ب- تقليل وقت التعرض  ج- زيادة kVp  د- تقليل mA",
+    ans: 1
+  },
+  {
+    lecture: "مرشحات الأجهزة",
+    q: "Increasing SID while keeping OID constant will:",
+    qTr: "زيادة SID مع إبقاء OID ثابتاً ستؤدي إلى:",
+    opts: ["Increase magnification","Reduce magnification and blur","Increase noise","Reduce contrast","Increase distortion"],
+    optsTr: "أ- زيادة التكبير  ب- تقليل التكبير والضبابية  ج- زيادة الضوضاء  د- تقليل التباين  هـ- زيادة التشويه",
+    ans: 1
+  },
+  {
+    lecture: "مرشحات الأجهزة",
+    q: "The dominant factor affecting contrast in radiography is:",
+    qTr: "العامل المسيطر الذي يؤثر على التباين في التصوير الشعاعي هو:",
+    opts: ["mAs","kVp","SID","OID","Pixel size"],
+    optsTr: "أ- mAs  ب- kVp  ج- SID  د- OID  هـ- حجم البكسل",
+    ans: 1
+  },
+  {
+    lecture: "مرشحات الأجهزة",
+    q: "A grid with higher ratio improves contrast but also:",
+    qTr: "الشبكة ذات النسبة الأعلى تحسّن التباين لكنها أيضاً:",
+    opts: ["Reduces exposure","Increases patient dose","Reduces noise","Increases resolution","Decreases SID"],
+    optsTr: "أ- تقلل التعرض  ب- تزيد جرعة المريض  ج- تقلل الضوضاء  د- تزيد الدقة  هـ- تقلل SID",
+    ans: 1
+  },
+  {
+    lecture: "مرشحات الأجهزة",
+    q: "If exposure is reduced too much in digital imaging, the image will appear acceptable but:",
+    qTr: "إذا قُلِّل التعرض كثيراً في التصوير الرقمي، ستبدو الصورة مقبولة لكن:",
+    opts: ["Contrast increases","Noise increases","Resolution increases","Magnification decreases","Distortion increases"],
+    optsTr: "أ- التباين يزيد  ب- الضوضاء تزيد  ج- الدقة تزيد  د- التكبير يقل  هـ- التشويه يزيد",
+    ans: 1
+  },
+  {
+    lecture: "مرشحات الأجهزة",
+    q: "Dose creep occurs because of:",
+    qTr: "تسرب الجرعة يحدث بسبب:",
+    opts: ["Narrow dynamic range","Wide dynamic range","Low kVp","High noise","Low resolution"],
+    optsTr: "أ- النطاق الديناميكي الضيق  ب- النطاق الديناميكي الواسع  ج- kVp منخفضة  د- ضوضاء عالية  هـ- دقة منخفضة",
+    ans: 1
+  },
+  {
+    lecture: "مرشحات الأجهزة",
+    q: "Increasing pixel size leads to:",
+    qTr: "زيادة حجم البكسل تؤدي إلى:",
+    opts: ["Better spatial resolution","Lower spatial resolution but improved SNR","Higher contrast","Increased magnification","Lower dose always"],
+    optsTr: "أ- دقة مكانية أفضل  ب- دقة مكانية أقل مع تحسن نسبة الإشارة إلى الضوضاء  ج- تباين أعلى  د- زيادة التكبير  هـ- جرعة أقل دائماً",
+    ans: 1
+  },
+  {
+    lecture: "مرشحات الأجهزة",
+    q: "The main cause of quantum mottle is:",
+    qTr: "السبب الرئيسي لتموّج الكم هو:",
+    opts: ["Motion","Insufficient photon number","Large focal spot","High kVp","Grid cutoff"],
+    optsTr: "أ- الحركة  ب- عدد فوتونات غير كافٍ  ج- بقعة بؤرية كبيرة  د- kVp عالية  هـ- قطع الشبكة",
+    ans: 1
+  },
+  {
+    lecture: "مرشحات الأجهزة",
+    q: "A radiograph has good contrast but poor detail. The problem is:",
+    qTr: "الصورة الشعاعية تتمتع بتباين جيد لكن تفاصيل ضعيفة. المشكلة هي:",
+    opts: ["High noise","Poor spatial resolution","High kVp","Low SID","High filtration"],
+    optsTr: "أ- ضوضاء عالية  ب- دقة مكانية ضعيفة  ج- kVp عالية  د- SID منخفضة  هـ- ترشيح عالٍ",
+    ans: 1
+  },
+  {
+    lecture: "مرشحات الأجهزة",
+    q: "Increasing matrix size while keeping FOV constant will:",
+    qTr: "زيادة حجم المصفوفة مع إبقاء FOV ثابتاً ستؤدي إلى:",
+    opts: ["Decrease resolution","Increase pixel size","Increase resolution","Increase noise only","Reduce contrast"],
+    optsTr: "أ- تقليل الدقة  ب- زيادة حجم البكسل  ج- زيادة الدقة  د- زيادة الضوضاء فقط  هـ- تقليل التباين",
+    ans: 2
+  },
+  {
+    lecture: "مرشحات الأجهزة",
+    q: "Geometric distortion occurs mainly due to:",
+    qTr: "التشويه الهندسي يحدث بشكل رئيسي بسبب:",
+    opts: ["High mAs","Beam misalignment","Low kVp","High frequency","Filtration"],
+    optsTr: "أ- mAs عالية  ب- عدم محاذاة الحزمة  ج- kVp منخفضة  د- تردد عالٍ  هـ- الترشيح",
+    ans: 1
+  },
+  {
+    lecture: "مرشحات الأجهزة",
+    q: "Increasing OID while maintaining SID constant results in:",
+    qTr: "زيادة OID مع ثبات SID تؤدي إلى:",
+    opts: ["Less magnification","More magnification and blur","Less blur","Better contrast","Less noise"],
+    optsTr: "أ- تكبير أقل  ب- تكبير وضبابية أكثر  ج- ضبابية أقل  د- تباين أفضل  هـ- ضوضاء أقل",
+    ans: 1
+  },
+  {
+    lecture: "مرشحات الأجهزة",
+    q: "Which factor has NO direct effect on spatial resolution?",
+    qTr: "أي عامل ليس له تأثير مباشر على الدقة المكانية؟",
+    opts: ["Focal spot size","Pixel size","Motion","kVp","SID"],
+    optsTr: "أ- حجم البقعة البؤرية  ب- حجم البكسل  ج- الحركة  د- kVp  هـ- SID",
+    ans: 3
+  },
+  {
+    lecture: "مرشحات الأجهزة",
+    q: "The relationship between SNR and exposure is:",
+    qTr: "العلاقة بين نسبة الإشارة إلى الضوضاء والتعرض هي:",
+    opts: ["Inverse","Direct","No relation","Random","Logarithmic inverse"],
+    optsTr: "أ- عكسية  ب- طردية  ج- لا علاقة  د- عشوائية  هـ- لوغاريتمية عكسية",
+    ans: 1
+  },
+  {
+    lecture: "مرشحات الأجهزة",
+    q: "Scatter radiation mainly reduces:",
+    qTr: "الإشعاع المتشتت يقلل بشكل رئيسي:",
+    opts: ["Resolution","Contrast","Noise","Exposure","Magnification"],
+    optsTr: "أ- الدقة  ب- التباين  ج- الضوضاء  د- التعرض  هـ- التكبير",
+    ans: 1
+  },
+  {
+    lecture: "مرشحات الأجهزة",
+    q: "Beam collimation improves image quality by:",
+    qTr: "تضييق الحزمة يحسّن جودة الصورة عن طريق:",
+    opts: ["Increasing noise","Reducing scatter","Increasing exposure","Increasing blur","Increasing magnification"],
+    optsTr: "أ- زيادة الضوضاء  ب- تقليل التشتت  ج- زيادة التعرض  د- زيادة الضبابية  هـ- زيادة التكبير",
+    ans: 1
+  },
+  {
+    lecture: "مرشحات الأجهزة",
+    q: "A radiograph appears too gray (low contrast). Likely cause:",
+    qTr: "الصورة الشعاعية تبدو رمادية جداً (تباين منخفض). السبب المحتمل:",
+    opts: ["Low kVp","High kVp","Low mAs","Small focal spot","Low SID"],
+    optsTr: "أ- kVp منخفضة  ب- kVp عالية  ج- mAs منخفضة  د- بقعة بؤرية صغيرة  هـ- SID منخفضة",
+    ans: 1
+  },
+  {
+    lecture: "مرشحات الأجهزة",
+    q: "Increasing kVp reduces contrast because it increases:",
+    qTr: "زيادة kVp تقلل التباين لأنها تزيد:",
+    opts: ["Photoelectric effect","Coherent scatter","Compton scatter","Absorption","Resolution"],
+    optsTr: "أ- التأثير الكهروضوئي  ب- التشتت المتماسك  ج- تشتت كومبتون  د- الامتصاص  هـ- الدقة",
+    ans: 2
+  },
+  {
+    lecture: "مرشحات الأجهزة",
+    q: "A radiograph with high noise but correct density suggests:",
+    qTr: "صورة شعاعية ذات ضوضاء عالية مع كثافة صحيحة تدل على:",
+    opts: ["High kVp","Low exposure","High exposure","Large focal spot","High filtration"],
+    optsTr: "أ- kVp عالية  ب- تعرض منخفض  ج- تعرض عالٍ  د- بقعة بؤرية كبيرة  هـ- ترشيح عالٍ",
+    ans: 1
+  },
+  {
+    lecture: "مرشحات الأجهزة",
+    q: "The most effective way to improve contrast resolution is:",
+    qTr: "الطريقة الأكثر فاعلية لتحسين دقة التباين هي:",
+    opts: ["Increase kVp","Reduce scatter","Increase SID","Increase OID","Increase pixel size"],
+    optsTr: "أ- زيادة kVp  ب- تقليل التشتت  ج- زيادة SID  د- زيادة OID  هـ- زيادة حجم البكسل",
+    ans: 1
+  },
+  {
+    lecture: "مرشحات الأجهزة",
+    q: "Increasing filtration leads to:",
+    qTr: "زيادة الترشيح تؤدي إلى:",
+    opts: ["Higher contrast","Lower patient skin dose","Increased noise always","Increased magnification","Higher resolution"],
+    optsTr: "أ- تباين أعلى  ب- تقليل جرعة جلد المريض  ج- زيادة الضوضاء دائماً  د- زيادة التكبير  هـ- دقة أعلى",
+    ans: 1
+  },
+  {
+    lecture: "مرشحات الأجهزة",
+    q: "The main source of scatter in mammography is:",
+    qTr: "المصدر الرئيسي للتشتت في تصوير الثدي هو:",
+    opts: ["Tube","Patient tissue","Detector","Filter"],
+    optsTr: "أ- الأنبوب  ب- نسيج المريض  ج- الكاشف  د- المرشح",
+    ans: 1
+  },
+  {
+    lecture: "مرشحات الأجهزة",
+    q: "What is the main function of the line compensator?",
+    qTr: "ما الوظيفة الرئيسية للمعوّض الخطي؟",
+    opts: ["Increase tube current","Focus the electron beam","Adjust incoming voltage to a stable level","Control exposure time"],
+    optsTr: "أ- زيادة تيار الأنبوب  ب- تركيز حزمة الإلكترونات  ج- ضبط الجهد الوارد إلى مستوى مستقر  د- التحكم في وقت التعرض",
+    ans: 2
+  },
+  {
+    lecture: "مرشحات الأجهزة",
+    q: "What does kVp primarily affect in X-ray production?",
+    qTr: "ما الذي يؤثر عليه kVp بشكل رئيسي في إنتاج الأشعة السينية؟",
+    opts: ["Quantity of X-rays","Quality (energy) of X-rays","Exposure time","Patient positioning"],
+    optsTr: "أ- كمية الأشعة السينية  ب- جودة (طاقة) الأشعة السينية  ج- وقت التعرض  د- وضعية المريض",
+    ans: 1
+  },
+  {
+    lecture: "مرشحات الأجهزة",
+    q: "What is the purpose of Automatic Exposure Control (AEC)?",
+    qTr: "ما الغرض من التحكم التلقائي في التعرض (AEC)؟",
+    opts: ["To increase kVp automatically","To reduce patient motion","To stabilize incoming voltage","To terminate exposure when sufficient radiation reaches the receptor"],
+    optsTr: "أ- زيادة kVp تلقائياً  ب- تقليل حركة المريض  ج- تثبيت الجهد الوارد  د- إيقاف التعرض عند وصول إشعاع كافٍ للكاشف",
+    ans: 3
+  },
+  {
+    lecture: "مرشحات الأجهزة",
+    q: "Which X-ray system provides real-time continuous imaging?",
+    qTr: "أي نظام أشعة يوفر تصويراً مستمراً في الوقت الفعلي؟",
+    opts: ["Mammography system","Fluoroscopy system","Dental system","DEXA scanner"],
+    optsTr: "أ- نظام تصوير الثدي  ب- نظام التنظير الفلوري  ج- النظام السني  د- ماسح DEXA",
+    ans: 1
+  },
+  {
+    lecture: "مرشحات الأجهزة",
+    q: "What is the relationship between exposure time and patient motion artifacts?",
+    qTr: "ما العلاقة بين وقت التعرض وتشوهات حركة المريض؟",
+    opts: ["Longer exposure reduces motion artifacts","Shorter exposure reduces motion artifacts","Exposure time has no effect","Motion artifacts depend only on kVp"],
+    optsTr: "أ- التعرض الأطول يقلل تشوهات الحركة  ب- التعرض الأقصر يقلل تشوهات الحركة  ج- وقت التعرض ليس له تأثير  د- تشوهات الحركة تعتمد فقط على kVp",
+    ans: 1
+  },
+  {
+    lecture: "مرشحات الأجهزة",
+    q: "CT number is measured in:",
+    qTr: "رقم CT يقاس بـ:",
+    opts: ["Db","HU","Gy","mA"],
+    optsTr: "أ- ديسيبل  ب- وحدات هاونسفيلد  ج- غراي  د- ميلي أمبير",
+    ans: 1
+  },
+  {
+    lecture: "مرشحات الأجهزة",
+    q: "What is the Water CT number?",
+    qTr: "ما رقم CT للماء؟",
+    opts: ["-1000","0","+1000","100"],
+    optsTr: "أ- سالب 1000  ب- صفر  ج- زائد 1000  د- 100",
+    ans: 1
+  },
+  {
+    lecture: "مرشحات الأجهزة",
+    q: "Bone CT number is approximately:",
+    qTr: "رقم CT للعظم تقريباً:",
+    opts: ["-1000","0","+1000","50"],
+    optsTr: "أ- سالب 1000  ب- صفر  ج- زائد 1000  د- 50",
+    ans: 2
+  },
+  {
+    lecture: "مرشحات الأجهزة",
+    q: "OPG mainly shows which of the following?",
+    qTr: "OPG يُظهر بشكل رئيسي أيّ مما يلي؟",
+    opts: ["Single tooth","Entire jaw","Brain","Chest"],
+    optsTr: "أ- سن واحد  ب- الفك بالكامل  ج- الدماغ  د- الصدر",
+    ans: 1
+  },
+  {
+    lecture: "مرشحات الأجهزة",
+    q: "The best method to reduce motion blur is: (2)",
+    qTr: "أفضل طريقة لتقليل ضبابية الحركة هي:",
+    opts: ["Increase exposure time","Increase mA and decrease time","Decrease mAs","Increase SID","Decrease kVp"],
+    optsTr: "أ- زيادة وقت التعرض  ب- زيادة mA وتقليل الوقت  ج- تقليل mAs  د- زيادة SID  هـ- تقليل kVp",
+    ans: 1
+  },
+  {
+    lecture: "مرشحات الأجهزة",
+    q: "A radiograph shows high noise and poor visibility of low-contrast lesions despite correct kVp. The best correction is: (2)",
+    qTr: "تظهر ضوضاء عالية وضعف وضوح الآفات رغم kVp صحيح. أفضل تصحيح:",
+    opts: ["Increase kVp","Decrease mAs","Increase mAs","Increase OID","Decrease SID"],
+    optsTr: "أ- زيادة kVp  ب- تقليل mAs  ج- زيادة mAs  د- زيادة OID  هـ- تقليل SID",
+    ans: 2
+  },
+  {
+    lecture: "مرشحات الأجهزة",
+    q: "Increasing kVp while keeping mAs constant will most likely: (2)",
+    qTr: "زيادة kVp مع إبقاء mAs ثابتاً ستؤدي على الأرجح إلى:",
+    opts: ["Increase contrast and decrease noise","Decrease contrast and increase scatter","Increase resolution","Decrease magnification","Increase geometric blur"],
+    optsTr: "أ- زيادة التباين وتقليل الضوضاء  ب- تقليل التباين وزيادة التشتت  ج- زيادة الدقة  د- تقليل التكبير  هـ- زيادة الضبابية الهندسية",
+    ans: 1
+  },
+  {
+    lecture: "مرشحات الأجهزة",
+    q: "A small focal spot improves image quality by: (2)",
+    qTr: "البقعة البؤرية الصغيرة تحسّن جودة الصورة عن طريق:",
+    opts: ["Reducing noise","Increasing contrast","Reducing geometric unsharpness","Increasing exposure","Reducing scatter"],
+    optsTr: "أ- تقليل الضوضاء  ب- زيادة التباين  ج- تقليل عدم الحدة الهندسية  د- زيادة التعرض  هـ- تقليل التشتت",
+    ans: 2
+  },
+  {
+    lecture: "مرشحات الأجهزة",
+    q: "A radiograph shows magnification and blur. The main cause is: (2)",
+    qTr: "تظهر الصورة تكبيراً وضبابية. السبب الرئيسي هو:",
+    opts: ["High kVp","Low mAs","Large OID","Small SID","Grid ratio"],
+    optsTr: "أ- kVp عالية  ب- mAs منخفضة  ج- OID كبير  د- SID صغير  هـ- نسبة الشبكة",
+    ans: 2
+  }
+
+  /* ══ END DATA ══ */
+];
+
+/* ════════════════════════════════════════
+   ENGINE — لا تعدل هنا أبداً
+════════════════════════════════════════ */
+let lectures={},curLec='',curQs=[],curIdx=0,wrongs=[],score=0,retryMode=false;
+
+function boot(){
+  lectures={};
+  QUESTIONS_DATA.forEach(q=>{
+    if(!lectures[q.lecture])lectures[q.lecture]=[];
+    lectures[q.lecture].push(q);
+  });
+  buildHome();
+}
+
+function buildHome(){
+  const list=document.getElementById('lectures-list');
+  list.innerHTML='';
+  Object.entries(lectures).forEach(([name,qs],i)=>{
+    const card=document.createElement('div');
+    card.className='lec-card glass';
+    card.innerHTML=`
+      <div class="lec-num">L${String(i+1).padStart(2,'0')}</div>
+      <div class="lec-body">
+        <div class="lec-name">${name}</div>
+        <div class="lec-count">${qs.length} سؤال</div>
+      </div>
+      <div class="lec-arrow">←</div>`;
+    card.onclick=()=>startLecture(name);
+    list.appendChild(card);
+  });
+}
+
+function startLecture(name,qs=null){
+  curLec=name;retryMode=!!qs;
+  curQs=qs||[...lectures[name]];
+  curIdx=0;wrongs=[];score=0;
+  showScreen('quiz');renderQ();
+}
+
+function renderQ(){
+  const d=curQs[curIdx],total=curQs.length;
+  document.getElementById('prog-lec-name').innerText=curLec;
+  document.getElementById('prog-count').innerText=`${curIdx+1} / ${total}`;
+  document.getElementById('prog-fill').style.width=`${((curIdx+1)/total)*100}%`;
+  document.getElementById('q-text').innerText=d.q;
+  document.getElementById('q-tr').innerText=d.qTr||'';
+  document.getElementById('a-tr').innerText=d.optsTr||'';
+  document.getElementById('q-tr').style.display='none';
+  document.getElementById('a-tr').style.display='none';
+  document.getElementById('next-btn').style.display='none';
+  const wrap=document.getElementById('opts-wrap');
+  wrap.innerHTML='';
+  d.opts.forEach((o,i)=>{
+    const el=document.createElement('div');
+    el.className='opt glass';
+    el.innerHTML=`<div class="opt-lbl">${String.fromCharCode(65+i)}</div><span class="opt-text">${o}</span>`;
+    el.onclick=()=>answer(i,d.ans);
+    wrap.appendChild(el);
+  });
+}
+
+function answer(chosen,correct){
+  const all=document.querySelectorAll('.opt');
+  all.forEach(o=>o.style.pointerEvents='none');
+  if(chosen===correct){all[chosen].classList.add('correct');score++;}
+  else{all[chosen].classList.add('wrong');all[correct].classList.add('correct');wrongs.push(curQs[curIdx]);}
+  document.getElementById('next-btn').style.display='block';
+}
+
+function nextQ(){
+  curIdx++;
+  if(curIdx<curQs.length)renderQ();else showResult();
+}
+
+function showResult(){
+  const total=curQs.length,pct=Math.round((score/total)*100);
+  document.getElementById('res-lec-name').innerText=curLec+(retryMode?' · إعادة الأخطاء':'');
+  document.getElementById('res-score').innerText=`${score}/${total}`;
+  document.getElementById('res-detail').innerText=`${pct}% نسبة النجاح`;
+  document.getElementById('res-icon').innerText=pct>=80?'🏆':pct>=60?'👍':'📚';
+  document.getElementById('res-title').innerText=pct>=80?'ممتاز!':pct>=60?'جيد':'راجع المادة';
+  document.getElementById('btn-retry').style.display=wrongs.length>0?'block':'none';
+  showScreen('result');
+}
+
+function retryWrong(){startLecture(curLec+' (إعادة الأخطاء)',[...wrongs]);}
+function goHome(){showScreen('home');}
+function showScreen(n){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById('screen-'+n).classList.add('active');}
+function showTrans(id){const e=document.getElementById(id);e.style.display=e.style.display==='block'?'none':'block';}
+function toggleMode(){document.body.setAttribute('data-theme',document.body.getAttribute('data-theme')==='dark'?'light':'dark');}
+
+boot();
+</script>
+
+</body>
+</html>
